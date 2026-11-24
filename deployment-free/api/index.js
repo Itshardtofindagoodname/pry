@@ -79,7 +79,7 @@ function themeDecls(key) {
   };
   return Object.entries(v2).map(([k, x3]) => `--${k}:${x3}`).join(";") + `;color-scheme:${t.mode}`;
 }
-var T, THEMES, SURFACES, THEME_KEYS, SURFACE_KEYS, themeOf;
+var T, THEMES, PRIVATE_THEMES, themeAllowed, SURFACES, THEME_KEYS, SURFACE_KEYS, themeOf;
 var init_themes = __esm({
   "../web-src/src/themes.js"() {
     T = (key, name, mode, c2, s) => {
@@ -106,8 +106,12 @@ var init_themes = __esm({
       T("tokyonight", "Tokyo Night", "dark", ["#16161E", "#1A1B26", "#24283B", "#3B4261", "#C0CAF5", "#9AA5CE", "#7AA2F7", "#E0AF68", "#9ECE6A", "#E0AF68", "#F7768E"], ["#BB9AF7", "#9ECE6A", "#FF9E64", "#7AA2F7", "#2AC3DE", "#73DACA", "#F7768E"]),
       T("gruvbox", "Gruvbox", "dark", ["#1D2021", "#282828", "#3C3836", "#504945", "#EBDBB2", "#A89984", "#FABD2F", "#FE8019", "#B8BB26", "#FE8019", "#FB4934"], ["#FB4934", "#B8BB26", "#D3869B", "#83A598", "#FABD2F", "#8EC07C", "#FE8019"]),
       T("rosepine", "Ros\xE9 Pine", "dark", ["#191724", "#1F1D2E", "#26233A", "#403D52", "#E0DEF4", "#908CAA", "#C4A7E7", "#F6C177", "#9CCFD8", "#F6C177", "#EB6F92"], ["#C4A7E7", "#F6C177", "#EBBCBA", "#9CCFD8", "#EB6F92", "#EBBCBA", "#EB6F92"]),
-      T("solarized-dark", "Solarized Dark", "dark", ["#002B36", "#073642", "#0D4452", "#1C5260", "#A3B1B1", "#8196A0", "#2AA1E8", "#B58900", "#859900", "#B58900", "#DC322F"], ["#859900", "#2AA198", "#D33682", "#268BD2", "#B58900", "#6C71C4", "#CB4B16"])
+      T("solarized-dark", "Solarized Dark", "dark", ["#002B36", "#073642", "#0D4452", "#1C5260", "#A3B1B1", "#8196A0", "#2AA1E8", "#B58900", "#859900", "#B58900", "#DC322F"], ["#859900", "#2AA198", "#D33682", "#268BD2", "#B58900", "#6C71C4", "#CB4B16"]),
+      // Private: the drafting-table look of devtag.fun. The grid and grain are drawn by style.css from data-theme="blueprint".
+      T("blueprint", "Blueprint", "dark", ["#1B3894", "#22429F", "#2A4EB0", "#5C76BB", "#EEF5FF", "#B7C8EA", "#FF9F1C", "#FFB84D", "#8DE3B5", "#FFB84D", "#FF8A80"], ["#FFB84D", "#9FE3C0", "#FF9F1C", "#8DC2FF", "#7FE0E8", "#C9B6FF", "#FF8A80"])
     ]);
+    PRIVATE_THEMES = Object.freeze({ blueprint: "debarjunthakur" });
+    themeAllowed = (key, name) => !PRIVATE_THEMES[key] || String(name).toLowerCase() === PRIVATE_THEMES[key];
     SURFACES = Object.freeze([
       { key: "flat", name: "Flat", text: "Hairline borders on solid panels." },
       { key: "glass", name: "Glass", text: "Frosted panes over soft colour." },
@@ -61902,7 +61906,7 @@ async function userDoc(c2, name) {
   return d2 && d2.value && typeof d2.value.name === "string" ? d2.value : null;
 }
 var list2 = (v2, max2, each) => (Array.isArray(v2) ? v2 : []).filter((x3) => typeof x3 === "string").map((x3) => x3.trim()).filter((x3) => x3 && x3.length <= each).slice(0, max2);
-function cleanProfile(b) {
+function cleanProfile(b, owner) {
   const t = (k) => {
     const v2 = b[k] ?? "";
     if (typeof v2 !== "string") throw new HttpError(400, `${k} must be text`);
@@ -61915,6 +61919,7 @@ function cleanProfile(b) {
   p.theme = t("theme");
   p.surface = t("surface");
   if (p.theme && !THEME_KEYS.includes(p.theme) || p.surface && !SURFACE_KEYS.includes(p.surface)) throw new HttpError(400, "unknown theme or surface");
+  if (p.theme && !themeAllowed(p.theme, owner)) throw new HttpError(403, "that theme is private to its owner");
   p.stack = list2(b.stack, 40, 30);
   p.aliases = list2(b.aliases, 10, 80);
   p.setup = (Array.isArray(b.setup) ? b.setup : []).filter((x3) => x3 && typeof x3.label === "string" && typeof x3.value === "string").map((x3) => ({ label: x3.label.trim(), value: x3.value.trim() })).filter((x3) => x3.label && x3.value && x3.label.length <= 30 && x3.value.length <= 120).slice(0, 20);
@@ -61956,7 +61961,7 @@ async function setProfile(c2) {
   const u2 = await userDoc(c2, c2.params.user);
   if (!u2) throw new HttpError(404, `no person named "${c2.params.user}"`);
   if (c2.principal.deployer || lc4(c2.principal.name) !== lc4(u2.name)) throw new HttpError(403, "you can only edit your own profile");
-  const p = cleanProfile(await c2.json(64 * 1024));
+  const p = cleanProfile(await c2.json(64 * 1024), u2.name);
   await c2.kv.put("profile:" + lc4(u2.name), p);
   return p;
 }
@@ -62286,7 +62291,7 @@ ${imageMeta}
 ${jsonld.map(ld2).join("\n")}
 <style id="owner-look">:root{${themeDecls(t.key)}}</style>
 `;
-    return shell.replace(/<title>[\s\S]*?<\/title>\n?/, "").replace(/<meta (?:name|property)="(?:description|robots|theme-color|application-name|apple-mobile-web-app-title|og:[^"]*|twitter:[^"]*)"[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, "").replace('<html lang="en">', () => `<html lang="en" data-mode="${t.mode}" data-surface="${surface}">`).replace("</head>", () => tags + "</head>").replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript><main>${body}</main></noscript>`);
+    return shell.replace(/<title>[\s\S]*?<\/title>\n?/, "").replace(/<meta (?:name|property)="(?:description|robots|theme-color|application-name|apple-mobile-web-app-title|og:[^"]*|twitter:[^"]*)"[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, "").replace('<html lang="en">', () => `<html lang="en" data-mode="${t.mode}" data-theme="${t.key}" data-surface="${surface}">`).replace("</head>", () => tags + "</head>").replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript><main>${body}</main></noscript>`);
   }
   return `<!doctype html>
 <html lang="en">

@@ -5,6 +5,9 @@
   "installCommand": null,
   "outputDirectory": ".",
   "functions": { "api/index.js": { "maxDuration": 60 } },
+  "redirects": [
+    { "source": "/", "destination": "/u/debarjunthakur", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/(robots.txt|sitemap.xml|llms.txt)", "destination": "/api/index" },

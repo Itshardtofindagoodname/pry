@@ -19,6 +19,7 @@ export function applyLook(look) {
   const t = themeOf(current.theme);
   lookStyle.textContent = `:root{${themeDecls(t.key)}}`;
   root.dataset.mode = t.mode;
+  root.dataset.theme = t.key;
   root.dataset.surface = current.surface;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.bg);
 }

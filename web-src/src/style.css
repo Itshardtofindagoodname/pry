@@ -886,3 +886,27 @@ h1, h2, h3, .brand, .hero h1, .ptitle h1, .empty h3, .md h1, .md h2, .md h3, .do
   .li:has(> .sha) > .grow { flex: 1 1 calc(100% - 24px); min-width: 0; }
   .li:has(> .sha) > .sha { margin-left: 20px; }
 }
+
+/* ---------- Blueprint: a private theme (themes.js PRIVATE_THEMES). A drafting table: ruled grid, film grain, sharp corners,
+   monospace labels and one orange accent. data-theme sits on <html>, so a person's other themes are untouched. ---------- */
+html[data-theme="blueprint"] {
+  --r: 3px; --r-ctl: 2px;
+  --serif: var(--font);
+  --page-bg:
+    linear-gradient(rgba(214, 232, 255, .17) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(214, 232, 255, .17) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(rgba(214, 232, 255, .055) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(90deg, rgba(214, 232, 255, .055) 1px, transparent 1px) 0 0 / 8px 8px,
+    radial-gradient(120% 90% at 50% 30%, #2446a6 0%, #1b3894 52%, #132a78 100%);
+}
+html[data-theme="blueprint"]::after {
+  content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: .09;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .75  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+}
+html[data-theme="blueprint"] ::selection { background: #ff9f1c; color: #0b1f5c; }
+html[data-theme="blueprint"] :focus-visible { outline: 2px solid #ff9f1c; outline-offset: 3px; }
+html[data-theme="blueprint"] :is(.btn, .tab, .badge, .tile-name, .studio-h) { font-family: var(--mono); letter-spacing: .02em; }
+html[data-theme="blueprint"] :is(h1, h2, h3) { letter-spacing: -.02em; }
+html[data-theme="blueprint"] .card, html[data-theme="blueprint"] .topbar { border-color: var(--border); box-shadow: 0 14px 44px rgba(3, 10, 40, .4); }
+html[data-theme="blueprint"] .btn.primary { color: #0b1f5c; }
+@media (prefers-reduced-data: reduce) { html[data-theme="blueprint"]::after { display: none; } }

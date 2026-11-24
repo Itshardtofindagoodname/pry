@@ -69,7 +69,7 @@ function who(u, act) {
 }
 
 async function signOut() {
-  await api('/logout', { method: 'POST' });
+  await api('/logout', { method: 'POST' }); // api() also forgets the cached answers of the person who just left
   S.user = null; S.space = null;
   window.dispatchEvent(new Event('pry:me'));
   location.hash = S.free ? '#/' : '#/login';

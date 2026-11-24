@@ -1,4 +1,4 @@
-import{k as q,l as E,t as L,u as G,v as W,w as H}from"./chunk-5IMW3N3F.js";import{a as i,f as A,l as F}from"./chunk-EV6KPUYO.js";import"./chunk-BO56SXXS.js";var z=`<p align="center">
+import{l as q,m as E,u as L,v as G,w as W,x as H}from"./chunk-LJ4W7NQM.js";import{a as i,f as A,l as F}from"./chunk-EV6KPUYO.js";import"./chunk-BO56SXXS.js";var z=`<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="icons/logo-dark.svg">
     <img src="icons/logo-light.svg" alt="Pry" width="280">

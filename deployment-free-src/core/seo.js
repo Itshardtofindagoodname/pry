@@ -129,7 +129,7 @@ ${jsonld.map(ld).join('\n')}
       .replace(/<title>[\s\S]*?<\/title>\n?/, '')
       .replace(/<meta (?:name|property)="(?:description|robots|theme-color|application-name|apple-mobile-web-app-title|og:[^"]*|twitter:[^"]*)"[^>]*>\n?/g, '')
       .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, '')
-      .replace('<html lang="en">', () => `<html lang="en" data-mode="${t.mode}" data-surface="${surface}">`)
+      .replace('<html lang="en">', () => `<html lang="en" data-mode="${t.mode}" data-theme="${t.key}" data-surface="${surface}">`)
       .replace('</head>', () => tags + '</head>')
       .replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript><main>${body}</main></noscript>`);
   }

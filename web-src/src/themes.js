@@ -33,7 +33,14 @@ export const THEMES = Object.freeze([
   T('gruvbox', 'Gruvbox', 'dark', ['#1D2021', '#282828', '#3C3836', '#504945', '#EBDBB2', '#A89984', '#FABD2F', '#FE8019', '#B8BB26', '#FE8019', '#FB4934'], ['#FB4934', '#B8BB26', '#D3869B', '#83A598', '#FABD2F', '#8EC07C', '#FE8019']),
   T('rosepine', 'Rosé Pine', 'dark', ['#191724', '#1F1D2E', '#26233A', '#403D52', '#E0DEF4', '#908CAA', '#C4A7E7', '#F6C177', '#9CCFD8', '#F6C177', '#EB6F92'], ['#C4A7E7', '#F6C177', '#EBBCBA', '#9CCFD8', '#EB6F92', '#EBBCBA', '#EB6F92']),
   T('solarized-dark', 'Solarized Dark', 'dark', ['#002B36', '#073642', '#0D4452', '#1C5260', '#A3B1B1', '#8196A0', '#2AA1E8', '#B58900', '#859900', '#B58900', '#DC322F'], ['#859900', '#2AA198', '#D33682', '#268BD2', '#B58900', '#6C71C4', '#CB4B16']),
+  // Private: the drafting-table look of devtag.fun. The grid and grain are drawn by style.css from data-theme="blueprint".
+  T('blueprint', 'Blueprint', 'dark', ['#1B3894', '#22429F', '#2A4EB0', '#5C76BB', '#EEF5FF', '#B7C8EA', '#FF9F1C', '#FFB84D', '#8DE3B5', '#FFB84D', '#FF8A80'], ['#FFB84D', '#9FE3C0', '#FF9F1C', '#8DC2FF', '#7FE0E8', '#C9B6FF', '#FF8A80']),
 ]);
+
+// A theme only its owner can pick. The server refuses it for everyone else (core/api/people.js) and the studio hides it.
+// The colours still ship in the app like every other theme: this keeps other people from choosing it, not from reading it.
+export const PRIVATE_THEMES = Object.freeze({ blueprint: 'debarjunthakur' });
+export const themeAllowed = (key, name) => !PRIVATE_THEMES[key] || String(name).toLowerCase() === PRIVATE_THEMES[key];
 
 // How the panels, buttons and fields are made. The look is drawn by style.css from data-surface.
 export const SURFACES = Object.freeze([

@@ -1,5 +1,5 @@
 import { h, icon, modal, toast } from './ui.js';
-import { THEMES, SURFACES, themeDecls } from './themes.js';
+import { THEMES, SURFACES, themeDecls, themeAllowed } from './themes.js';
 import { applyLook, getLook, forgetLook } from './brand.js';
 import { S, api, loadMe } from './api.js';
 
@@ -23,7 +23,7 @@ export async function openAppearance() {
   const surfaces = h('div', { class: 'studio-grid wide' });
   const draw = () => {
     const group = (mode, label) => [h('h3', { class: 'studio-h' }, label),
-      h('div', { class: 'studio-grid' }, THEMES.filter(t => t.mode === mode).map(t => h('button', { class: 'tile', 'aria-pressed': String(pick.theme === t.key), title: t.name, onclick: () => { pick.theme = t.key; applyLook(pick); draw(); } },
+      h('div', { class: 'studio-grid' }, THEMES.filter(t => t.mode === mode && themeAllowed(t.key, name)).map(t => h('button', { class: 'tile', 'aria-pressed': String(pick.theme === t.key), title: t.name, onclick: () => { pick.theme = t.key; applyLook(pick); draw(); } },
         scene(t.key, pick.surface), h('span', { class: 'tile-name' }, t.name))))];
     themes.replaceChildren(...group('light', 'Light'), ...group('dark', 'Dark'));
     surfaces.replaceChildren(...SURFACES.map(s => h('button', { class: 'tile', 'aria-pressed': String(pick.surface === s.key), onclick: () => { pick.surface = s.key; applyLook(pick); draw(); } },

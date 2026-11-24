@@ -111,12 +111,13 @@ function skeleton(segs) {
 }
 
 let current = 0;
-async function route() {
+async function route(arg) {
+  const soft = arg === 'soft'; // a quiet redraw with fresher data: no skeleton, same scroll position
   const id = ++current;
   const { segs, q } = parseHash();
   seo({ title: S.org?.name || 'Pry', index: !segs.length && S.mode !== 'local' }); // the home page is the one app screen worth indexing; the rest set their own
   app.classList.toggle('wide', segs[0] === 'docs');
-  view.replaceChildren(skeleton(segs));
+  if (!soft) view.replaceChildren(skeleton(segs));
   drawBar(); drawDock();
   dress(segs, id);
   try {
@@ -147,10 +148,16 @@ async function route() {
 window.addEventListener('hashchange', route);
 // the person signed out (or in) somewhere inside a page: redraw the chrome
 window.addEventListener('pry:me', () => { drawBar(); drawDock(); });
+// A cached answer was drawn first and the server's answer differs: draw the page again, unless the person is typing or a dialog is open
+window.addEventListener('pry:refresh', () => {
+  if (document.querySelector('.overlay, input:focus, textarea:focus, [contenteditable]:focus, .cm-focused')) return;
+  const y = scrollY;
+  route('soft').then(() => scrollTo(0, y));
+});
 
 (async function boot() {
   try {
-    await loadMe();
+    await loadMe({ cached: true }); // last visit's answer at once, checked in the background
   } catch (e) {
     view.replaceChildren(h('div', { class: 'empty' }, h('h3', {}, 'The pry server is not answering'), h('p', {}, e.message)));
     return;
@@ -158,6 +165,7 @@ window.addEventListener('pry:me', () => { drawBar(); drawDock(); });
   brand({ css: S.org.customCss });
   route();
   if (S.mode === 'local') liveRefresh();
+  else if (S.free) setTimeout(() => api('/repos', { quiet: true }).catch(() => {}), 1500); // warm the project list for the next click
   // GSAP and the dock come a moment later, so the page is already on screen
   import('./dock.js').then(({ createDock }) => {
     dock = createDock();

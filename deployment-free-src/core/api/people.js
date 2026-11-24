@@ -9,7 +9,7 @@ import { getRefs } from '../refs.js';
 import { NotFound } from '../objects.js';
 import { open, defaultTip, flatten } from './browse.js';
 import { listCards } from './threads.js';
-import { THEME_KEYS, SURFACE_KEYS } from '../../../web-src/src/themes.js'; // one list of themes for the app and the server
+import { THEME_KEYS, SURFACE_KEYS, themeAllowed } from '../../../web-src/src/themes.js'; // one list of themes for the app and the server
 
 const MAX_MOMENTS = 2000, BUDGET_MS = 6000, MAX_REPOS = 150;
 const lc = (s) => String(s).toLowerCase();
@@ -30,7 +30,7 @@ async function userDoc(c, name) {
 const list = (v, max, each) => (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string').map((x) => x.trim()).filter((x) => x && x.length <= each).slice(0, max);
 
 // Port of Profile.clean.
-function cleanProfile(b) {
+function cleanProfile(b, owner) {
   const t = (k) => { const v = b[k] ?? ''; if (typeof v !== 'string') throw new HttpError(400, `${k} must be text`); return v.trim(); };
   const p = { display: t('display'), bio: t('bio'), location: t('location'), website: t('website') };
   if (bytes(p.display) > 60 || bytes(p.bio) > 500 || bytes(p.location) > 80 || bytes(p.website) > 200) throw new HttpError(400, 'a field is too long (name 60, about 500, location 80, website 200)');
@@ -38,6 +38,7 @@ function cleanProfile(b) {
   if (p.website && !w.startsWith('https://') && !w.startsWith('http://')) throw new HttpError(400, 'website must start with http:// or https://');
   p.theme = t('theme'); p.surface = t('surface');
   if ((p.theme && !THEME_KEYS.includes(p.theme)) || (p.surface && !SURFACE_KEYS.includes(p.surface))) throw new HttpError(400, 'unknown theme or surface');
+  if (p.theme && !themeAllowed(p.theme, owner)) throw new HttpError(403, 'that theme is private to its owner');
   p.stack = list(b.stack, 40, 30);
   p.aliases = list(b.aliases, 10, 80);
   p.setup = (Array.isArray(b.setup) ? b.setup : []).filter((x) => x && typeof x.label === 'string' && typeof x.value === 'string')
@@ -80,7 +81,7 @@ export async function setProfile(c) {
   const u = await userDoc(c, c.params.user);
   if (!u) throw new HttpError(404, `no person named "${c.params.user}"`);
   if (c.principal.deployer || lc(c.principal.name) !== lc(u.name)) throw new HttpError(403, 'you can only edit your own profile');
-  const p = cleanProfile(await c.json(64 * 1024));
+  const p = cleanProfile(await c.json(64 * 1024), u.name);
   await c.kv.put('profile:' + lc(u.name), p);
   return p;
 }

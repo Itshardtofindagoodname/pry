@@ -21,7 +21,7 @@ test('a shared link opens the app, in the owner\'s theme, with the preview tags 
   assert.equal(r.status, 200);
   assert.match(h, /<div id="app"><span class="skel">/);
   assert.match(h, /<script type="module" src="\/app\.js">/);
-  assert.match(h, /<html lang="en" data-mode="dark" data-surface="glass">/);
+  assert.match(h, /<html lang="en" data-mode="dark" data-theme="nord" data-surface="glass">/);
   assert.match(h, /<style id="owner-look">:root\{[^}]*#2e3440/i);
   assert.match(h, /<title>@owner · pry<\/title>/);
   assert.match(h, /<meta property="og:description" content="I build ledgers\.">/);

@@ -418,6 +418,7 @@ test('a profile only accepts themes and surfaces the app knows', async () => {
   const put = (body) => w.s.j('PUT', '/api/users/owner/profile', { token: w.owner, body });
   assert.equal((await put({ theme: 'hotdog' })).status, 400);
   assert.equal((await put({ surface: 'chrome' })).status, 400);
+  assert.equal((await put({ theme: 'blueprint' })).status, 403); // private to its owner, not to whoever asks
   assert.equal((await put({ theme: 'nord', surface: 'soft' })).status, 200);
   assert.equal((await put({})).status, 200); // leaving them out is the default look
   assert.deepEqual([(await w.s.j('GET', '/api/users/owner')).data.profile.theme, (await w.s.j('GET', '/api/users/owner')).data.profile.surface], ['', '']);
@@ -439,4 +440,12 @@ test('visitors who are not signed in can browse public folders and public projec
   assert.deepEqual(node.data.children.map((c) => c.name), ['site']);
   assert.equal((await w.s.j('GET', '/api/node/closed')).status, 404);
   assert.equal(JSON.stringify(open).includes('hidden') || JSON.stringify(open).includes('closed') || JSON.stringify(open).includes('mine'), false);
+});
+
+test('the blueprint theme belongs to one account only', async () => {
+  const { themeAllowed } = await import('../../web-src/src/themes.js');
+  assert.equal(themeAllowed('blueprint', 'debarjunthakur'), true);
+  assert.equal(themeAllowed('blueprint', 'DebarjunThakur'), true);
+  assert.equal(themeAllowed('blueprint', 'someone'), false);
+  assert.equal(themeAllowed('nord', 'someone'), true);
 });
