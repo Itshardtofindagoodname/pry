@@ -1,0 +1,15 @@
+# Git copy of .pryremove: build outputs and secrets stay out of GitHub.
+.env
+.env.*
+.pry/
+.claude/
+dist/
+node_modules/
+cmd/pry-setup/payload/
+deployment/pry-linux-amd64
+deployment/.env
+*.exe
+*.log
+.DS_Store
+Thumbs.db
+!.env.example

@@ -1,0 +1,40 @@
+# Used when this folder is deployed from GitHub or with the Netlify CLI. Dragging the folder onto Netlify works without
+# this file: _redirects and _headers carry the same settings.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/robots.txt"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/llms.txt"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/p/*"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/u/*"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,33 @@
+# Run Pry on any server with Docker:   docker compose up -d
+# Reads PRY_ADMIN_USER / PRY_ADMIN_TOKEN from the .env file next to this one.
+# Set DOMAIN=git.example.com in .env (DNS pointing at this server) for automatic HTTPS.
+services:
+  pry:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PRY_MODE: org
+      PRY_DATA: /data
+      PORT: "8080"
+    volumes:
+      - pry_data:/data
+    expose:
+      - "8080"
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [pry]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+    command: caddy reverse-proxy --from ${DOMAIN:-:80} --to pry:8080
+    volumes:
+      - caddy_data:/data
+
+volumes:
+  pry_data:
+  caddy_data:

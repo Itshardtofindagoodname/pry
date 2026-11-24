@@ -1,0 +1,27 @@
+# .pryremove - things pry will never save (same idea as .gitignore, but yours).
+# Patterns: *.log   build/   /root-only   **/cache   !keep-me.log
+
+# OS & editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+
+# Go
+vendor/
+*.exe
+*.test
+*.out
+
+# Secrets & logs (remove these lines if you want them backed up too)
+.env
+.env.*
+*.log
+
+# pry's own build outputs
+dist/
+node_modules/
+cmd/pry-setup/payload/
+*.exe~
+*.prof
+.claude/

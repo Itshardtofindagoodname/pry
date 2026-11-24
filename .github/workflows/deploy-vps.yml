@@ -1,0 +1,20 @@
+# Updates a Docker server over SSH on every push to main. Runs only when the repo variable VPS_DEPLOY is "true".
+name: deploy-vps
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.VPS_DEPLOY == 'true' }}
+    steps:
+      - name: Pull and restart on the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "$SSH_USER@$HOST" 'cd /opt/pry && git pull --ff-only && docker compose up -d --build'

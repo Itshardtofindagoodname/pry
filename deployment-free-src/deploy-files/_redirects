@@ -1,0 +1,7 @@
+/api/*  /.netlify/functions/api  200
+/robots.txt  /.netlify/functions/api  200
+/sitemap.xml  /.netlify/functions/api  200
+/llms.txt  /.netlify/functions/api  200
+/p/*  /.netlify/functions/api  200
+/u/*  /.netlify/functions/api  200
+/*      /index.html              200

@@ -1,0 +1,22 @@
+# Render blueprint. Deploy button: https://render.com/deploy?repo=https://github.com/YOUR-USER/pry
+# Needs a paid instance: free instances cannot attach a disk.
+services:
+  - type: web
+    name: pry
+    runtime: docker
+    plan: starter
+    autoDeployTrigger: commit
+    healthCheckPath: /api/ping
+    envVars:
+      - key: PRY_MODE
+        value: org
+      - key: PRY_DATA
+        value: /data
+      - key: PRY_ADMIN_USER
+        value: admin
+      - key: PRY_ADMIN_TOKEN
+        generateValue: true
+    disk:
+      name: pry-data
+      mountPath: /data
+      sizeGB: 5

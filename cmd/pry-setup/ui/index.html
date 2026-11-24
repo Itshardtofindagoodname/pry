@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pry Setup</title>
+<link rel="icon" type="image/png" href="/assets/pry-app-64.png">
+<style>
+@font-face{font-family:Fraunces;font-weight:400;font-style:normal;font-display:block;src:url(/fonts/fraunces-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:500;font-style:normal;font-display:block;src:url(/fonts/fraunces-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:400;font-style:italic;font-display:block;src:url(/fonts/fraunces-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:400;font-style:normal;font-display:block;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:500;font-style:normal;font-display:block;src:url(/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;font-style:normal;font-display:block;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:block;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+:root{ /* same tokens as the web app: Chalk paper, Pine accent */
+  --bg:#F5F6F4; --surface:#FFFFFF; --surface-2:#EDF0ED; --border:#DDE2DE; --border-strong:#C5CCC7;
+  --text:#15201C; --muted:#56645D; --faint:#7A877F; --bad:#B3261E; --ok:#17704A;
+  --accent:#14513F; --accent-hover:#0F4132; --accent-soft:#E6EFEB; --accent-line:#C4D8CF;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --serif:Fraunces,"Iowan Old Style",Georgia,serif; --font:"Hanken Grotesk","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:400 14px/1.55 var(--font);overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+input,pre,code{user-select:text}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.ic{display:inline-flex;flex:none;vertical-align:middle}.ic svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* the window */
+.shell{position:fixed;inset:0;display:flex;background:var(--bg)}
+
+/* left rail */
+aside{width:292px;flex:none;padding:34px 28px 22px;display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.logo{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:-.02em;color:var(--text);margin:0 0 34px;display:flex;align-items:center;gap:11px}
+.logo i{width:28px;height:28px;border-radius:6px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:17px;letter-spacing:0}
+.glyph{display:block;width:1em;height:1em;background:currentColor;-webkit-mask:url(/assets/pry-glyph.png) center/contain no-repeat;mask:url(/assets/pry-glyph.png) center/contain no-repeat}
+.rail{position:relative;display:flex;flex-direction:column}
+.stp{position:relative;display:flex;gap:14px;padding:0 0 22px;min-height:58px}
+.stp:last-child{padding-bottom:0}
+.stp::before{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:1px;background:var(--border-strong)}
+.stp:last-child::before{display:none}
+.stp.done::before{background:var(--accent)}
+.dot{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:15px;background:var(--bg);color:var(--faint);border:1px solid var(--border-strong);transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease);position:relative;z-index:1}
+.stp.on .dot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.stp.done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.stp h4{margin:2px 0 0;font-size:13.5px;font-weight:500;color:var(--faint)}
+.stp p{margin:1px 0 0;font-size:12.5px;color:var(--faint);line-height:1.4}
+.stp.on h4,.stp.done h4{color:var(--text)}.stp.on p,.stp.done p{color:var(--muted)}
+.ver{margin-top:auto;padding:14px 0 0;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}
+
+/* right side */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--surface)}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:16px 28px 0}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:6px;padding:4px 11px;font-size:12.5px;font-weight:500;color:var(--text);background:var(--surface)}
+.pill .ic{color:var(--accent)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:12px}
+.scroll{flex:1;overflow:auto;padding:6px 7% 0;display:flex;flex-direction:column}
+.scroll>.inner{width:100%;max-width:720px;margin:0 auto}
+.eyebrow{margin:20px 0 8px;font-size:13px;font-weight:500;color:var(--muted)}
+h1{margin:0;font-family:var(--serif);font-size:38px;line-height:1.12;font-weight:500;letter-spacing:-.025em}
+.sub{margin:12px 0 26px;color:var(--muted);font-size:15px;max-width:600px}
+
+/* body + footer */
+.panel{margin-bottom:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.pbody{padding:16px}
+.pfoot{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--surface);border-radius:0 0 6px 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:7px 15px;font-size:13.5px;font-weight:500;cursor:pointer;transition:background .14s var(--ease),border-color .14s var(--ease),transform .08s;white-space:nowrap}
+.btn:hover{border-color:var(--border-strong);background:var(--bg)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 10px;font-size:12.5px;border-radius:5px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;padding:8px 18px}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.link{background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 4px}
+.link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.sp{flex:1}
+.hintbar{color:var(--bad);font-size:12.5px}
+
+/* rows, tiles, fields */
+.row{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.row+.row{margin-top:10px}.grid2 .row+.row{margin-top:0}
+.tile{width:40px;height:40px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:19px;flex:none}
+.rt{font-weight:500;font-size:14.5px}.rd{font-size:13px;color:var(--muted);line-height:1.45}
+.grow{flex:1;min-width:0}
+.divider{display:flex;align-items:center;gap:14px;margin:18px 0 12px;font-size:13px;color:var(--muted)}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--surface);transition:background .14s var(--ease),border-color .14s var(--ease)}
+.opt:hover{border-color:var(--border-strong);background:var(--bg)}
+.opt.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.opt.on .tile{background:var(--surface)}
+.opt+.opt{margin-top:10px}.grid2 .opt+.opt{margin-top:0}
+.opt.stack{align-items:flex-start;padding:16px}
+.opt.stack .tile{width:44px;height:44px;font-size:21px}
+.opt ul{margin:6px 0 0;padding-left:16px;color:var(--muted);font-size:13px}
+.cb{width:18px;height:18px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;flex:none;transition:background .14s var(--ease),border-color .14s var(--ease);color:transparent;font-size:12px}
+.opt.on .cb,.cb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cb.radio{border-radius:50%}
+label.f{display:block;font-weight:500;font-size:13.5px;margin:16px 0 6px}
+label.f:first-child{margin-top:4px}
+input[type=text],input[type=number]{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;outline:none;transition:border-color .14s var(--ease),box-shadow .14s var(--ease)}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[readonly]{background:var(--bg);font-family:var(--mono);font-size:12.5px}
+.inl{display:flex;gap:10px;align-items:center}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+.note{display:flex;gap:11px;padding:11px 14px;border-radius:6px;background:var(--accent-soft);border:1px solid var(--accent-line);font-size:13px;line-height:1.5;margin-top:12px}
+.note .ic{color:var(--accent);font-size:17px;margin-top:1px}
+.note.bad{background:#FDEEEC;border-color:#F3C9C4}.note.bad .ic{color:var(--bad)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:6px;padding:3px;gap:2px;margin:12px 0 6px}
+.seg button{border:0;background:none;padding:5px 14px;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:background .14s var(--ease),color .14s var(--ease)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(21,32,28,.14)}
+pre.cmd{position:relative;margin:8px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font:12px/1.65 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--text)}
+pre.cmd .btn{position:absolute;right:8px;top:8px}
+h3.sec{margin:22px 0 4px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:9px}
+h3.sec b{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11.5px;display:grid;place-items:center;font-weight:600}
+.ok{color:var(--ok);font-weight:500}.err{color:var(--bad);font-weight:500}
+
+/* review / progress */
+.item{display:flex;gap:14px;padding:13px 6px;border-bottom:1px solid var(--border)}
+.item:last-child{border:0}
+.num{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--accent);margin-top:1px}
+.item.done .num{background:var(--accent);color:#fff}
+.item.running .num{background:var(--surface);border:2px solid var(--accent);border-top-color:transparent;animation:spin .8s linear infinite;color:transparent}
+.item.failed .num{background:var(--bad);color:#fff}
+.item b{font-weight:500;font-size:14px;display:block}
+.item .why{color:var(--muted);font-size:13px;line-height:1.45}
+details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:5px;font-weight:500}
+details pre.cmd{margin:6px 0 0}
+.bar{height:4px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:2px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .35s var(--ease)}
+.hero-ok{text-align:center;padding:10px 0 4px}
+.hero-ok .big{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
+code{font:400 12px var(--mono);background:var(--surface-2);color:var(--accent);padding:1px 6px;border-radius:4px}
+pre.cmd code{background:none;padding:0;color:inherit}
+kbd{font:400 12px var(--mono);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 7px;color:var(--accent)}
+.fade{animation:fade .32s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:900px){aside{width:220px}.stp p{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="logo"><i><span class="glyph"></span></i>Pry</div>
+    <div class="rail" id="rail"></div>
+    <div class="ver" id="ver"></div>
+  </aside>
+  <section class="main">
+    <div class="top"><span class="pill" id="scope"></span><span class="avatar" id="avatar"></span></div>
+    <div class="scroll" id="scroll"><div class="inner" id="page"></div></div>
+  </section>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (t, p = {}, ...k) => { const e = document.createElement(t); for (const [a, v] of Object.entries(p)) { if (v == null || v === false) continue; if (a === 'class') e.className = v; else if (a.startsWith('on')) e.addEventListener(a.slice(2), v); else if (a === 'html') e.innerHTML = v; else if (a in e) e[a] = v; else e.setAttribute(a, v); } k.flat(9).forEach(c => { if (c == null || c === false) return; if (c.nodeType) e.append(c); else String(c).split('`').forEach((part, n) => e.append(n % 2 && e.tagName !== 'PRE' ? el('code', {}, part) : document.createTextNode(n % 2 && e.tagName === 'PRE' ? '`' + part + '`' : part))); }); return e; };
+const ICONS = {
+  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  server: '<rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/>',
+  list: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  rocket: '<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>', left: '<polyline points="15 18 9 12 15 6"/>', right: '<polyline points="9 18 15 12 9 6"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  undo: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  star: '<polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/>',
+};
+const ic = (n, size) => el('span', { class: 'ic', html: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`, style: size ? `font-size:${size}px` : '' });
+
+async function call(path, body) {
+  const r = await fetch('/api/' + path, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-Setup': '1', 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+setInterval(() => call('ping').catch(() => {}), 3000);
+
+const STEPS = [
+  ['Welcome', 'Meet Pry and what it does.', 'spark'],
+  ['Location', 'Choose the install folder.', 'folder'],
+  ['About you', 'Your name, stamped on saves.', 'user'],
+  ['Where it lives', 'This computer or your server.', 'server'],
+  ['Review', 'See exactly what will happen.', 'list'],
+  ['Installing', 'Copying files and settings.', 'download'],
+  ['Done', 'Open a new terminal and go.', 'rocket'],
+];
+let step = 0, info = {}, plan = null, poll = null, orgCheck = null, hostTab = 'fly';
+const S = { dir: '', addPath: true, startMenu: true, desktop: false, name: '', email: '', mode: 'local', port: 7777, hub: '', orgUrl: '', token: '', later: false };
+const cfg = () => ({ ...S, mode: S.mode === 'org' && !S.later ? 'org' : 'local', deployKit: S.mode === 'org' });
+
+function drawRail() {
+  $('#rail').replaceChildren(...STEPS.map(([n, d, i], k) => el('div', { class: 'stp' + (k === step ? ' on' : '') + (k < step ? ' done' : '') },
+    el('div', { class: 'dot' }, k < step ? ic('check') : ic(i)), el('div', {}, el('h4', {}, n), el('p', {}, d)))));
+}
+
+/* a page = { title, sub, body, foot: {prev, next, skip} } */
+function render(p) {
+  drawRail();
+  const foot = p.foot || {};
+  const status = el('span', { class: 'hintbar', id: 'status' });
+  const nextBtn = el('button', { class: 'btn pri', id: 'next', disabled: !!foot.busy, onclick: () => onNext(status) }, foot.next || 'Continue', foot.busy ? null : ic('right'));
+  const bar = el('div', { class: 'pfoot' },
+    foot.prev === false ? null : el('button', { class: 'btn', onclick: () => { step--; show(); } }, ic('left'), 'Previous'),
+    el('span', { class: 'sp' }), status,
+    foot.skip === false ? null : el('button', { class: 'link', onclick: cancel }, 'Cancel setup'),
+    nextBtn);
+  $('#page').replaceChildren(el('div', { class: 'fade' },
+    el('div', { class: 'eyebrow' }, `Step ${step + 1} of ${STEPS.length}`),
+    el('h1', {}, p.title), el('p', { class: 'sub' }, p.sub),
+    el('div', { class: 'panel' }, el('div', { class: 'pbody' }, p.body), bar)));
+  $('#scroll').scrollTop = 0;
+}
+function cancel() { if (confirm('Quit setup? Nothing has been installed yet.')) call('quit', {}).catch(() => {}).finally(() => window.close()); }
+function show() { const pages = [welcome, location_, you, home, review, installing, done]; render(pages[step]()); }
+
+/* ---------- pages ---------- */
+function feature(i, t, d) { return el('div', { class: 'row', style: 'align-items:flex-start' }, el('div', { class: 'tile' }, ic(i)), el('div', {}, el('div', { class: 'rt' }, t), el('div', { class: 'rd' }, d))); }
+
+function welcome() {
+  return {
+    title: 'Welcome to Pry',
+    sub: 'Version control that lives on your machine: fast, small, and yours. This wizard takes about a minute and explains everything it does.',
+    foot: { prev: false, next: 'Get started' },
+    body: [
+      el('div', { class: 'grid2' },
+        feature('zap', 'Fast', 'One native program. Saves and diffs in milliseconds.'),
+        feature('layers', 'Small', 'Solid compression and de-duplication, with zero loss.'),
+        feature('home', 'Yours', 'A homepage on localhost, or your own team server.'),
+        feature('undo', 'Forgiving', '`pry undo` takes mistakes back. Nothing is deleted.')),
+      info.existing ? note('info', ['Pry is already installed at ', el('b', {}, info.existing), '. Continuing will update it; your projects are untouched.']) : null,
+      !info.admin ? note('info', 'You are not running as administrator, so Pry installs for your user account only.') : null,
+      info.engine === false ? note('info', 'This installer was built without the pry engine. Rebuild with scripts\\build.ps1.', true) : null],
+  };
+}
+function note(i, txt, bad) { return el('div', { class: 'note' + (bad ? ' bad' : '') }, ic(i), el('div', {}, txt)); }
+
+function optRow(key, title, desc, icon) {
+  const row = el('div', { class: 'opt' + (S[key] ? ' on' : ''), onclick: () => { S[key] = !S[key]; row.classList.toggle('on', S[key]); } },
+    el('div', { class: 'tile' }, ic(icon)), el('div', { class: 'grow' }, el('div', { class: 'rt' }, title), el('div', { class: 'rd' }, desc)), el('span', { class: 'cb' }, ic('check')));
+  return row;
+}
+
+function location_() {
+  const dir = el('input', { type: 'text', value: S.dir, oninput: e => { S.dir = e.target.value; } });
+  return {
+    title: 'Where should Pry live?',
+    sub: 'Pry is one small program (about 12 MB). Pick the folder it goes in, and tick any extras you want.',
+    body: [
+      el('label', { class: 'f' }, 'Install folder'),
+      el('div', { class: 'inl' }, dir, el('button', { class: 'btn', onclick: async () => { const r = await call('browse', { start: S.dir }).catch(() => ({})); if (r.path) { S.dir = r.path.replace(/[\\/]+$/, ''); if (!/pry$/i.test(S.dir)) S.dir += '\\Pry'; dir.value = S.dir; } } }, ic('folder'), 'Browse')),
+      el('div', { class: 'hint' }, info.admin ? 'The default is Program Files, so every user on this PC can use Pry.' : 'The default is inside your profile, so no administrator rights are needed.'),
+      el('div', { class: 'divider' }, 'Options'),
+      optRow('addPath', 'Add pry to PATH', 'Makes the `pry` command work in any terminal. Strongly recommended.', 'terminal'),
+      optRow('startMenu', 'Start menu shortcut', 'A "Pry Home" shortcut that opens your projects page.', 'star'),
+      optRow('desktop', 'Desktop shortcut', 'The same shortcut, on your desktop.', 'home')],
+  };
+}
+
+function you() {
+  const f = (k, label, hint, ph) => [el('label', { class: 'f' }, label), el('input', { type: 'text', value: S[k], placeholder: ph || '', oninput: e => { S[k] = e.target.value; } }), el('div', { class: 'hint' }, hint)];
+  return {
+    title: 'A little about you',
+    sub: 'Every moment you save is stamped with your name, so a team can see who did what. Nothing here is sent anywhere.',
+    body: [row_('user', 'Your identity', 'Used only inside your saves.'), f('name', 'Your name', 'For example "Alex".', 'Your name'), f('email', 'Email (optional)', 'Leave it empty if you prefer.', 'you@example.com')],
+  };
+}
+function row_(i, t, d) { return el('div', { class: 'row' }, el('div', { class: 'tile' }, ic(i)), el('div', {}, el('div', { class: 'rt' }, t), el('div', { class: 'rd' }, d))); }
+
+function choice(m, i, title, items) {
+  return el('div', { class: 'opt stack' + (S.mode === m ? ' on' : ''), onclick: () => { S.mode = m; if (m === 'org' && !S.token) genToken(); else show(); } },
+    el('div', { class: 'tile' }, ic(i)), el('div', { class: 'grow' }, el('div', { class: 'rt' }, title), el('ul', {}, items.map(x => el('li', {}, x)))), el('span', { class: 'cb radio' }, ic('check')));
+}
+
+function home() {
+  const body = [el('div', { class: 'grid2' },
+    choice('local', 'home', 'On this computer', ['Everything stays on your machine', 'Type `pry server` for your homepage', 'No hosting, no accounts, works offline']),
+    choice('org', 'globe', 'On my own server', ['Deploy Pry to a host you control', 'Collaborators per project or org-wide', 'Private, org-wide or public projects']))];
+  if (S.mode === 'local') {
+    body.push(el('div', { class: 'divider' }, 'Local settings'),
+      el('label', { class: 'f' }, 'Homepage port'), el('input', { type: 'number', value: S.port, min: 1, max: 65535, style: 'max-width:160px', oninput: e => { S.port = +e.target.value; } }),
+      el('div', { class: 'hint' }, 'Your homepage will be at http://localhost:' + S.port + '/ when you run `pry server`.'),
+      el('label', { class: 'f' }, 'Local hub folder'), el('input', { type: 'text', value: S.hub, oninput: e => { S.hub = e.target.value; } }),
+      el('div', { class: 'hint' }, 'A browsable second copy of every project you save. It doubles as an automatic local backup.'));
+  } else body.push(orgPanel());
+  return {
+    title: 'Where should your projects live?',
+    sub: 'You can change this any time with `pry config`. Both options give you a web homepage with files, history, diffs and an editor.',
+    body,
+    foot: { next: 'Review' },
+  };
+}
+async function genToken() { S.token = (await call('token', {})).token; show(); }
+
+function copyBtn(txt) { return el('button', { class: 'btn sm', onclick: e => { navigator.clipboard.writeText(txt); const b = e.currentTarget; b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); } }, 'Copy'); }
+function code(txt) { return el('pre', { class: 'cmd' }, txt, copyBtn(txt)); }
+
+function orgPanel() {
+  const user = (S.name || 'admin').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+/, '') || 'admin';
+  const dir = S.dir + '\\deployment', t = S.token || '<your token>';
+  const guides = {
+    fly: ['Fly.io', `cd "${dir}"\nfly launch --no-deploy --copy-config --name YOUR-APP-NAME\nfly volumes create pry_data --size 3\nfly secrets set PRY_ADMIN_USER=${user} PRY_ADMIN_TOKEN=${t}\nfly deploy\n# your address: https://YOUR-APP-NAME.fly.dev`, 'Fly builds straight from the folder; no GitHub needed. The volume keeps your history safe.'],
+    render: ['Render', `# Render builds from a Git repo, not a folder.
+# 1. Put the Pry source on GitHub.
+# 2. Open https://render.com/deploy?repo=https://github.com/YOUR-USER/pry
+# 3. After it deploys, copy PRY_ADMIN_TOKEN from the service's Environment tab.
+# Full steps: Deployment.md`, 'Render needs a paid instance with a Disk so your data survives restarts.'],
+    railway: ['Railway', `cd "${dir}"\nrailway init\nrailway up\nrailway volume add -m /data\nrailway variables --set PRY_ADMIN_USER=${user} --set PRY_ADMIN_TOKEN=${t}\nrailway domain`, 'Railway builds the Dockerfile and gives you an https address.'],
+    docker: ['Any server', `cd "${dir}"\n# copy this folder to your server, then:\ndocker compose up -d\n# optional automatic HTTPS: put DOMAIN=git.example.com in .env first`, 'Works anywhere Docker runs: a VPS, a home server, a Raspberry Pi.'],
+  };
+  const g = guides[hostTab];
+  const chk = el('div', { class: 'hint', id: 'chk' });
+  const url = el('input', { type: 'text', placeholder: 'https://my-pry.fly.dev', value: S.orgUrl, oninput: e => { S.orgUrl = e.target.value; orgCheck = null; chk.replaceChildren(); } });
+  return el('div', {},
+    el('div', { class: 'divider' }, 'Your server'),
+    note('info', [el('b', {}, 'Which hosts work? '), 'Pry stores history on disk, so it needs a host with containers and a persistent volume: Fly.io, Render, Railway, or any VPS or home server. Serverless platforms such as Vercel, Netlify and Cloudflare Pages have no persistent disk and cannot run it.']),
+    el('h3', { class: 'sec' }, el('b', {}, '1'), 'Your admin token'),
+    el('div', { class: 'inl' }, el('input', { type: 'text', readOnly: true, value: S.token }), el('button', { class: 'btn', onclick: genToken }, 'New')),
+    el('div', { class: 'hint' }, ['This is the password for the first account (', el('b', {}, user), '). It goes into your server as a secret, into this PC\'s settings, and into the deployment kit\'s .env file.']),
+    el('h3', { class: 'sec' }, el('b', {}, '2'), 'Deploy the kit'),
+    el('div', { class: 'hint', style: 'margin-top:0' }, ['Setup unpacks a ready-made folder at ', el('code', {}, dir), '. After installing, open a terminal and follow one of these:']),
+    el('div', { class: 'seg' }, Object.entries(guides).map(([k, v]) => el('button', { class: hostTab === k ? 'on' : '', onclick: () => { hostTab = k; show(); } }, v[0]))),
+    code(g[1]), el('div', { class: 'hint' }, g[2]),
+    el('h3', { class: 'sec' }, el('b', {}, '3'), 'Paste your server address'),
+    el('div', { class: 'inl' }, url, el('button', { class: 'btn', onclick: async () => {
+      chk.textContent = 'Checking...';
+      try { orgCheck = await call('check-org', { url: S.orgUrl, token: S.token }); chk.replaceChildren(el('span', { class: 'ok' }, 'Connected to "' + orgCheck.name + '"' + (orgCheck.user ? ', signed in as ' + orgCheck.user : ' (token not accepted yet; did you set PRY_ADMIN_TOKEN?)'))); }
+      catch (e) { orgCheck = null; chk.replaceChildren(el('span', { class: 'err' }, e.message)); }
+    } }, 'Check')), chk,
+    el('div', { class: 'opt' + (S.later ? ' on' : ''), style: 'margin-top:14px', onclick: e => { S.later = !S.later; e.currentTarget.classList.toggle('on', S.later); } },
+      el('div', { class: 'tile' }, ic('info')), el('div', { class: 'grow' }, el('div', { class: 'rt' }, 'I haven\'t deployed yet'), el('div', { class: 'rd' }, 'Use localhost for now. The kit is still unpacked; connect later with `pry login <address> <token>`.')), el('span', { class: 'cb' }, ic('check'))));
+}
+
+function review() {
+  const list = el('div', {}, el('div', { class: 'rd', style: 'padding:14px 6px' }, 'Preparing...'));
+  call('plan', cfg()).then(p => {
+    plan = p;
+    list.replaceChildren(...p.steps.map((s, i) => el('div', { class: 'item' }, el('div', { class: 'num' }, String(i + 1)), el('div', { class: 'grow' }, el('b', {}, s.title), el('div', { class: 'why' }, s.why), el('details', {}, el('summary', {}, 'Show the command'), el('pre', { class: 'cmd' }, s.cmd))))));
+  }).catch(e => { plan = null; list.replaceChildren(note('info', e.message, true)); });
+  return {
+    title: 'Ready to install',
+    sub: 'Here is exactly what Setup will do, with the equivalent command for each step. Nothing else on your computer is touched.',
+    body: list, foot: { next: 'Install' },
+  };
+}
+
+function installing() {
+  return { title: 'Installing Pry', sub: 'Please keep this window open. This only takes a moment.', foot: { prev: false, skip: false, next: 'Installing', busy: true },
+    body: [el('div', { class: 'bar' }, el('i', { id: 'pbar', style: 'width:4%' })), el('div', { id: 'prog' })] };
+}
+
+async function startInstall() {
+  step = 5; show();
+  try { await call('install', cfg()); } catch (e) { return fail(e.message); }
+  poll = setInterval(async () => {
+    const p = await call('progress').catch(() => null);
+    if (!p) return;
+    const n = p.steps.filter(s => s.status === 'done').length;
+    $('#pbar') && ($('#pbar').style.width = Math.max(4, Math.round(100 * n / Math.max(1, p.steps.length))) + '%');
+    $('#prog')?.replaceChildren(...p.steps.map((s, i) => el('div', { class: 'item ' + s.status }, el('div', { class: 'num' }, s.status === 'done' ? ic('check') : s.status === 'failed' ? '!' : s.status === 'running' ? '' : String(i + 1)), el('div', { class: 'grow' }, el('b', {}, s.title), el('div', { class: 'why' }, s.log || '')))));
+    if (p.done) { clearInterval(poll); p.failed ? fail(p.error) : (step = 6, show()); }
+  }, 350);
+}
+function fail(msg) { $('#prog')?.append(note('info', [el('b', {}, 'Setup stopped. '), msg, el('div', { style: 'margin-top:10px' }, el('button', { class: 'btn', onclick: () => location.reload() }, 'Start over'))], true)); }
+
+function done() {
+  const c = cfg(), org = c.mode === 'org';
+  return {
+    title: 'Pry is installed',
+    sub: 'Open a new terminal window (ones already open cannot see the new command) and type pry.',
+    foot: { prev: false, skip: false, next: 'Finish' },
+    body: [
+      el('div', { class: 'hero-ok' }, el('div', { class: 'big' }, ic('check'))),
+      el('div', { class: 'inl', style: 'justify-content:center;margin:6px 0 4px' },
+        el('button', { class: 'btn pri', onclick: () => call('launch', { what: 'terminal' }) }, ic('terminal'), 'Open a terminal now'),
+        !org ? el('button', { class: 'btn', onclick: () => call('launch', { what: 'home' }).then(() => setTimeout(() => window.open('http://localhost:' + S.port + '/'), 900)) }, ic('home'), 'Open Pry Home') : null),
+      el('div', { class: 'divider' }, 'Try it'),
+      code('cd my-project\npry init\npry save -m "first moment"\n' + (org ? 'pry push' : 'pry server') + '\npry help'),
+      org ? note('info', ['Your org: ', el('b', {}, c.orgUrl || '(not deployed yet)'), '. The deployment kit is in ', el('code', {}, S.dir + '\\deployment'), '. Your admin token is in its .env file.']) : null,
+      S.later && S.mode === 'org' ? note('info', ['When your server is up: ', el('code', {}, 'pry login https://your-address ' + S.token)]) : null],
+  };
+}
+
+/* ---------- navigation ---------- */
+async function onNext(status) {
+  status.textContent = '';
+  if (step === 1 && !S.dir.trim()) return status.textContent = 'Choose a folder first.';
+  if (step === 2 && !S.name.trim()) return status.textContent = 'Please enter your name.';
+  if (step === 3) {
+    if (S.mode === 'org' && !S.later && !S.orgUrl.trim()) return status.textContent = 'Paste your server address, or tick "I haven\'t deployed yet".';
+    if (S.mode === 'local' && (!S.port || S.port < 1 || S.port > 65535)) return status.textContent = 'Port must be 1-65535.';
+  }
+  if (step === 4) { if (!plan) return status.textContent = 'Fix the problem above first.'; return startInstall(); }
+  if (step === 6) { await call('quit', {}).catch(() => {}); window.close(); return; }
+  step++; show();
+}
+
+(async () => {
+  info = await call('info');
+  $('#ver').replaceChildren(ic('shield'), 'Setup v' + info.version);
+  $('#scope').replaceChildren(ic('shield'), info.admin ? 'Installing for all users' : 'Installing for your account');
+  S.dir = info.existing || info.defaultDir; S.name = info.name || ''; S.email = info.email || ''; S.hub = info.hub;
+  $('#avatar').textContent = (S.name || 'P').trim()[0].toUpperCase();
+  show();
+})();
+</script>
+</body>
+</html>

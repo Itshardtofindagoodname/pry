@@ -1,0 +1,3 @@
+# .pryabout - what this project is. Shown on the project page (local and deployed). Edit here or on the web.
+description: shows all your projects on a web homepage that runs on your own computer, and can be deployed as a server you own
+tech: docker, go, javascript

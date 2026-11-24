@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 170" width="470" height="170"><rect width="470" height="170" fill="#242321"/><g transform="translate(24 20) scale(1)"><mask id="m3" maskUnits="userSpaceOnUse" x="-10" y="-10" width="140" height="150"><rect x="-10" y="-10" width="140" height="150" fill="#fff"/><path d="M-6 92 L126 54" stroke="#000" stroke-width="11"/></mask><g mask="url(#m3)" fill="#F4F0E7" stroke="#F4F0E7" stroke-width="3" stroke-linejoin="round"><path d="M12 30 A22 22 0 0 1 34 8 H64 A44 44 0 0 1 108 52 V100 H76 V58 A8 8 0 0 0 68 50 H54 A8 8 0 0 0 46 58 V122 L12 122 Z"/></g></g><g transform="translate(174 40) scale(0.74)">
+<mask id="m4" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="190"><rect x="-20" y="-20" width="140" height="190" fill="#fff"/>
+<path d="M-10 128 L40 114" stroke="#000" stroke-width="9"/></mask>
+<g fill="none" stroke="#F4F0E7" stroke-width="21" stroke-linejoin="miter">
+<g><g mask="url(#m4)"><path d="M11 -4 V152"/></g>
+<path d="M11 52 C11 22 28 10.5 54 10.5 C86 10.5 100 28 100 52 C100 76 84 92 56 92 C32 92 11 80 11 52"/></g>
+<path d="M150 0 V100"/>
+<path d="M150 58 C150 26 166 11 196 12"/>
+<path d="M214 0 L254 96"/>
+<path d="M294 0 L246 118 C238 138 224 148 204 148"/>
+</g></g></svg>

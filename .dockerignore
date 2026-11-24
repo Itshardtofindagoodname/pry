@@ -1,0 +1,9 @@
+.git
+.pry
+.env
+.env.*
+dist
+**/node_modules
+cmd/pry-setup/payload
+deployment
+*.md
